@@ -1,0 +1,14 @@
+# Ambiente virtual
+venv/
+.venv/
+env/
+
+# Cache do Python e Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Configurações locais do VS Code / OS
+.vscode/
+.DS_Store
+Thumbs.db

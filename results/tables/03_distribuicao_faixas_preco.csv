@@ -1,0 +1,10 @@
+Faixa_Preco_USD,Treino_Qtd,Treino_Pct,Teste_Qtd,Teste_Pct
+<= 500 (Anúncio simbólico/sucata),763,9.24,825,9.08
+500 - 1.000 (Zona cinzenta),414,5.01,454,4.99
+1.000 - 3.000 (Populares antigos),466,5.64,542,5.96
+3.000 - 10.000 (Entrada/Compactos),1698,20.55,1815,19.97
+10.000 - 30.000 (Núcleo do mercado),3576,43.29,3997,43.97
+30.000 - 100.000 (Intermediário/Premium),1287,15.58,1399,15.39
+100.000 - 250.000 (Superluxo real),49,0.59,51,0.56
+> 250.000 (Erros de cadastro),8,0.1,7,0.08
+TOTAL (com preço válido),8261,100.0,9090,100.0

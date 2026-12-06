@@ -1,0 +1,3 @@
+Base,Total_Original,Preco_Nulo,Abaixo_1000,Acima_250k,Validos_Finais,Aproveitamento_Pct
+Treino (train_mod.csv),8685,424,1171,8,7082,85.73
+Teste (test.csv),17370,8280,1274,7,7809,85.91
