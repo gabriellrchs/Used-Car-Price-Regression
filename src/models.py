@@ -1,3 +1,5 @@
+"""Definição do baseline, dos quatro modelos de regressão e das grades de hiperparâmetros."""
+
 from sklearn.dummy import DummyRegressor
 from sklearn.linear_model import Ridge
 from sklearn.neighbors import KNeighborsRegressor
@@ -9,9 +11,15 @@ from src.preprocessing import build_preprocessor
 
 
 def get_baseline_model() -> Pipeline:
-    """
-    Define o modelo Baseline (linha de base) exigido no enunciado.
-    Prevê sempre a mediana dos preços do conjunto de treino.
+    """Cria o baseline: um modelo que sempre prevê a mediana dos preços de treino.
+
+    Serve como referência mínima ("qual desempenho se obtém sem aprender nada?").
+    Qualquer modelo útil precisa superá-lo. Usa o mesmo pré-processamento dos
+    demais para receber exatamente as mesmas entradas.
+
+    Returns:
+        ``Pipeline`` não ajustado com os passos ``"prep"`` (``build_preprocessor``
+        sem padronização) e ``"model"`` (``DummyRegressor(strategy="median")``).
     """
     return Pipeline(
         steps=[
@@ -22,10 +30,26 @@ def get_baseline_model() -> Pipeline:
 
 
 def get_models_and_grids() -> dict:
-    """
-    Configura os 4 modelos de regressão de famílias distintas,
-    acoplados ao pré-processamento adequado e às grades de hiperparâmetros
-    para busca em grade (GridSearchCV).
+    """Configura os 4 modelos comparados e suas grades para o ``GridSearchCV``.
+
+    Modelos, um de cada família:
+
+    * ``"Ridge (Linear)"``: regressão linear com penalização L2 (com padronização);
+    * ``"KNN Regressor"``: média dos k vizinhos mais próximos (com padronização);
+    * ``"Decision Tree"``: árvore de regressão única (sem padronização);
+    * ``"Random Forest"``: comitê de árvores por bagging (sem padronização).
+
+    Os nomes dos hiperparâmetros usam o prefixo ``model__`` porque se referem ao
+    passo ``"model"`` do pipeline.
+
+    Returns:
+        Dicionário ``{nome_do_modelo: {"pipeline": Pipeline, "param_grid": dict}}``.
+        ``pipeline`` é o pré-processamento + modelo, ainda não ajustado, e
+        ``param_grid`` é a grade passada ao ``GridSearchCV``.
+
+    Example:
+        >>> cfg = get_models_and_grids()["Random Forest"]
+        >>> GridSearchCV(cfg["pipeline"], cfg["param_grid"], cv=10).fit(X, y)
     """
     models_config = {
         "Ridge (Linear)": {

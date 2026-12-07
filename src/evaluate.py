@@ -1,3 +1,5 @@
+"""Métricas de avaliação e gráficos de resultados salvos em ``results/figures``."""
+
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -15,8 +17,25 @@ sns.set_theme(style="white", context="paper", font_scale=1.2)
 
 
 def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
-    """
-    Calcula as 4 métricas escolhidas para avaliação de regressão.
+    """Calcula as quatro métricas de regressão usadas no projeto.
+
+    * **RMSE**: raiz do erro quadrático médio, em US$; pune mais os erros grandes.
+    * **MAE**: erro absoluto médio, em US$; erro "típico" de uma previsão.
+    * **R²**: fração da variância do preço explicada (1 = perfeito; 0 = igual a
+      prever a média; negativo = pior que a média).
+    * **MAPE (%)**: erro percentual médio; fica muito alto quando há preços
+      reais pequenos (ex.: anúncios de US$ 500).
+
+    Args:
+        y_true: Preços reais.
+        y_pred: Preços previstos, na mesma ordem e com o mesmo tamanho de ``y_true``.
+
+    Returns:
+        Dicionário ``{"RMSE": float, "MAE": float, "R2": float, "MAPE (%)": float}``.
+        RMSE, MAE e MAPE são arredondados para 2 casas e R² para 4.
+
+    Raises:
+        ValueError: Se ``y_true`` e ``y_pred`` tiverem tamanhos diferentes.
     """
     return {
         "RMSE": round(float(root_mean_squared_error(y_true, y_pred)), 2),
@@ -37,9 +56,26 @@ def _plot_single_metric(
     fmt: str,
     save_dir: str,
 ):
-    """
-    Gera um gráfico de barras individual sem linhas de grade e com espaçamento
-    adequado para valores positivos e negativos.
+    """Desenha e salva um gráfico de barras horizontais para uma única métrica.
+
+    Função interna usada por ``plot_model_comparison``. O baseline aparece em cinza,
+    cada barra recebe o valor como rótulo e, se houver valores negativos (como o R²
+    do baseline), é desenhada uma linha no zero com margem extra à esquerda.
+
+    Args:
+        results_df: Tabela de resultados com a coluna ``"Modelo"`` e a coluna da métrica.
+        metric_col: Nome da coluna a plotar (ex.: ``"RMSE"``).
+        title: Título do gráfico.
+        xlabel: Rótulo do eixo x.
+        filename: Nome do arquivo PNG a salvar.
+        ascending: Ordem das barras; ``True`` coloca o menor valor no topo
+            (melhor para erros) e ``False`` o maior (melhor para R²).
+        bar_color: Cor hexadecimal das barras dos modelos (ex.: ``"#2b5c8f"``).
+        fmt: Formato dos rótulos das barras (ex.: ``"%.2f"``).
+        save_dir: Pasta onde o arquivo é salvo (deve existir).
+
+    Returns:
+        None. O gráfico é salvo em ``{save_dir}/{filename}`` com 300 dpi.
     """
     df_sorted = results_df.sort_values(metric_col, ascending=ascending)
     colors = ["#95a5a6" if "Baseline" in m else bar_color for m in df_sorted["Modelo"]]
@@ -80,8 +116,20 @@ def _plot_single_metric(
 
 
 def plot_model_comparison(results_df: pd.DataFrame, save_dir: str = "results/figures"):
-    """
-    Gera 4 gráficos individuais (um por métrica) sem linhas de grade.
+    """Gera os quatro gráficos de comparação entre modelos, um por métrica.
+
+    Arquivos criados em ``save_dir``: ``01a_comparacao_rmse.png``,
+    ``01b_comparacao_mae.png``, ``01c_comparacao_r2.png`` e
+    ``01d_comparacao_mape.png``.
+
+    Args:
+        results_df: Tabela de resultados com as colunas ``"Modelo"``, ``"RMSE"``,
+            ``"MAE"``, ``"R2"`` e ``"MAPE (%)"`` (formato de
+            ``results/tables/04_resultados_modelos.csv``).
+        save_dir: Pasta de saída. É criada se não existir.
+
+    Returns:
+        None. Os gráficos são salvos em disco.
     """
     Path(save_dir).mkdir(parents=True, exist_ok=True)
 
@@ -140,9 +188,20 @@ def plot_diagnostics_best_model(
     model_name: str,
     save_dir: str = "results/figures",
 ):
-    """
-    Gera gráfico de dispersão (Real vs. Predito) e distribuição dos resíduos (erros)
-    sem linhas de grade.
+    """Gera o diagnóstico do melhor modelo no conjunto de teste.
+
+    O painel (a) mostra o preço real contra o previsto, com a diagonal ``y = x``
+    da previsão perfeita. O painel (b) mostra o histograma dos resíduos
+    (real - previsto), limitado a ±US$ 40 mil para facilitar a leitura.
+
+    Args:
+        y_true: Preços reais do teste.
+        y_pred: Preços previstos pelo modelo, na mesma ordem de ``y_true``.
+        model_name: Nome do modelo exibido nos títulos (ex.: ``"Random Forest"``).
+        save_dir: Pasta de saída. É criada se não existir.
+
+    Returns:
+        None. A figura é salva em ``{save_dir}/02_diagnostico_melhor_modelo.png``.
     """
     Path(save_dir).mkdir(parents=True, exist_ok=True)
     residuals = y_true - y_pred
@@ -176,8 +235,23 @@ def plot_diagnostics_best_model(
 
 
 def plot_feature_importance(best_pipeline, save_dir: str = "results/figures", top_n: int = 15):
-    """
-    Extrai e plota as Top N variáveis mais importantes sem linhas de grade.
+    """Plota os atributos mais importantes de um modelo baseado em árvores.
+
+    Usa ``feature_importances_`` (redução média de variância nas divisões). Os
+    nomes das colunas vêm do ``ColumnTransformer``, já com as colunas do one-hot
+    (ex.: ``Tipo_cambio_Tiptronic``). Atenção: essa medida favorece atributos
+    numéricos com muitos valores distintos, mesmo quando são ruído.
+
+    Args:
+        best_pipeline: ``Pipeline`` **ajustado** com os passos ``"prep"`` (saída de
+            ``build_preprocessor``) e ``"model"``.
+        save_dir: Pasta de saída. É criada se não existir.
+        top_n: Quantidade de atributos exibidos.
+
+    Returns:
+        None. A figura é salva em ``{save_dir}/03_feature_importance.png``. Se o
+        modelo não tiver ``feature_importances_`` (ex.: Ridge ou KNN), nada é
+        gerado.
     """
     model = best_pipeline.named_steps["model"]
     if not hasattr(model, "feature_importances_"):

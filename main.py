@@ -1,3 +1,14 @@
+"""Executa o experimento completo de regressão de ponta a ponta.
+
+Uso (na raiz do projeto)::
+
+    python main.py
+
+Lê ``data/raw/``, grava as bases limpas em ``data/processed/``, a tabela de
+resultados em ``results/tables/04_resultados_modelos.csv`` e os gráficos em
+``results/figures/``.
+"""
+
 import os
 import time
 import warnings
@@ -21,6 +32,27 @@ from src.evaluate import (
 
 
 def main():
+    """Roda todo o pipeline experimental e salva tabelas e gráficos.
+
+    Etapas:
+
+    1. carrega ``train_mod.csv`` e ``test.csv`` e limpa ambos com
+       ``clean_raw_dataframe``, salvando o resultado em ``data/processed/``;
+    2. avalia o baseline (mediana) no teste;
+    3. para cada modelo de ``get_models_and_grids``, faz ``GridSearchCV`` com
+       validação cruzada de 10 partições (``KFold`` embaralhado, semente 42)
+       **apenas no treino**, otimizando o RMSE; o melhor modelo é re-treinado em
+       todo o treino e avaliado **uma única vez** no teste;
+    4. escolhe o campeão pelo menor RMSE da validação cruzada (o teste não é
+       usado para escolher);
+    5. salva ``04_resultados_modelos.csv`` e os gráficos de comparação, de
+       diagnóstico e de importância de atributos do campeão.
+
+    Deve ser executado a partir da raiz do projeto, pois os caminhos são relativos.
+
+    Returns:
+        None. Os resultados são impressos no terminal e gravados em disco.
+    """
     Path("data/processed").mkdir(parents=True, exist_ok=True)
     Path("results/tables").mkdir(parents=True, exist_ok=True)
     Path("results/figures").mkdir(parents=True, exist_ok=True)
@@ -48,7 +80,8 @@ def main():
     cv = KFold(n_splits=10, shuffle=True, random_state=42)
 
     all_results = []
-    best_overall_rmse = float("inf")
+    best_overall_cv_rmse = float("inf")
+    best_overall_rmse = None
     best_overall_model = None
     best_overall_name = ""
     best_overall_preds = None
@@ -109,7 +142,10 @@ def main():
             }
         )
 
-        if test_metrics["RMSE"] < best_overall_rmse:
+        # O campeão é escolhido pelo RMSE da validação cruzada (treino), nunca pelo teste,
+        # para que o conjunto de teste sirva apenas à avaliação final.
+        if best_cv_rmse < best_overall_cv_rmse:
+            best_overall_cv_rmse = best_cv_rmse
             best_overall_rmse = test_metrics["RMSE"]
             best_overall_model = best_estimator
             best_overall_name = name
@@ -129,7 +165,10 @@ def main():
     plot_model_comparison(results_df)
     plot_diagnostics_best_model(y_test, best_overall_preds, best_overall_name)
     plot_feature_importance(best_overall_model)
-    print(f"Concluído! Modelo campeão: {best_overall_name} (RMSE = {best_overall_rmse})")
+    print(
+        f"Concluído! Modelo campeão (menor RMSE na CV): {best_overall_name} "
+        f"(RMSE CV = {best_overall_cv_rmse} | RMSE teste = {best_overall_rmse})"
+    )
 
 
 if __name__ == "__main__":

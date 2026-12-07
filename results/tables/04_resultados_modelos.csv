@@ -1,6 +1,6 @@
 Modelo,RMSE_CV_Treino,Melhores_Hiperparametros,RMSE,MAE,R2,MAPE (%)
 Baseline (Dummy Mediana),-,strategy='median',18273.12,11694.97,-0.0529,215.76
-Ridge (Linear),14174.59,{'model__alpha': 1.0},13496.28,8919.51,0.4256,198.95
-KNN Regressor,12419.62,"{'model__n_neighbors': 11, 'model__p': 1, 'model__weights': 'distance'}",11569.17,6678.85,0.5779,113.58
-Decision Tree,11972.36,"{'model__max_depth': 15, 'model__min_samples_leaf': 5, 'model__min_samples_split': 25}",11258.08,6223.37,0.6003,102.87
-Random Forest,9778.56,"{'model__max_depth': 25, 'model__min_samples_leaf': 1, 'model__n_estimators': 200}",9101.06,4928.84,0.7388,82.11
+Ridge (Linear),14173.23,{'model__alpha': 1.0},13496.84,8919.93,0.4256,198.93
+KNN Regressor,12230.56,"{'model__n_neighbors': 11, 'model__p': 1, 'model__weights': 'distance'}",11331.95,6472.92,0.5951,106.83
+Decision Tree,11929.94,"{'model__max_depth': 15, 'model__min_samples_leaf': 5, 'model__min_samples_split': 25}",11206.82,6170.92,0.604,102.52
+Random Forest,9763.27,"{'model__max_depth': None, 'model__min_samples_leaf': 1, 'model__n_estimators': 200}",9037.63,4845.86,0.7424,79.06
