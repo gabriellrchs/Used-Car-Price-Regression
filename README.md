@@ -47,10 +47,9 @@ Used-Car-Price-Regression/
 │   ├── preprocessing.py    # Limpeza, agrupamento de categorias raras e pré-processador
 │   ├── models.py           # Baseline, modelos e grades de hiperparâmetros
 │   └── evaluate.py         # Métricas e gráficos
-├── results/
-│   ├── figures/            # Gráficos (EDA, comparação, diagnóstico, importância)
-│   └── tables/             # Tabelas CSV (filtragem, estatísticas, resultados)
-└── paper/                  # Relatório IEEE e apresentação
+└── results/
+    ├── figures/            # Gráficos (EDA, comparação, diagnóstico, importância)
+    └── tables/             # Tabelas CSV (filtragem, estatísticas, resultados)
 ```
 
 ### Funções principais
